@@ -3,7 +3,7 @@
 [![test](https://github.com/serpapi/google-search-results-dotnet/workflows/test/badge.svg)](https://github.com/serpapi/google-search-results-dotnet/actions)
 [![NuGet version](https://badge.fury.io/nu/google-search-results-dotnet.svg)](https://badge.fury.io/nu/google-search-results-dotnet)
 
-This Dotnet 3.1 package is meant to scrape and parse results from Google, Bing, Baidu, Yandex, Yahoo, Ebay and more using [SerpApi](https://serpapi.com).
+This .NET package (netstandard2.1 / net48 / net6.0 / net8.0) is meant to scrape and parse results from Google, Bing, Baidu, Yandex, Yahoo, Ebay and more using [SerpApi](https://serpapi.com).
 
 The following services are provided:
  * [Search API](https://serpapi.com/search-api) 
