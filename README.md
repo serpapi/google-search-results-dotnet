@@ -218,7 +218,7 @@ https://github.com/serpapi/google-search-results-dotnet/tree/master/test
 ## Changes log
 ### 2.0.1 - bug fix
  * Special characters encoding support.
- * Allow to modified parameter using ```search.paramaterContext```
+ * Allow to modified parameter using ```search.parameterContext```
  * Upgrade to netcoreapp3.1
   
 ### 2.0
@@ -229,7 +229,7 @@ https://github.com/serpapi/google-search-results-dotnet/tree/master/test
   
 ### 1.4
  * Bug fix: Release Socket connection when requests finish. 
-   Because Dotnet does not release the ressource when the HTTP Client is closed.
+   Because Dotnet does not release the resource when the HTTP Client is closed.
  * Add Yahoo support: YahooSearch
  * Create only one search for all the connection
   
