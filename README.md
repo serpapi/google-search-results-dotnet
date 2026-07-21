@@ -26,6 +26,13 @@ More commands available at https://www.nuget.org/packages/google-search-results-
 
 Let's run a search on Google.
 
+> **Async support:** every method has an async counterpart (`GetJsonAsync`, `GetHtmlAsync`, `GetAccountAsync`, `GetSearchArchiveJsonAsync`, `GetLocationAsync`) accepting an optional `CancellationToken`. Prefer these in ASP.NET Core and other async contexts:
+>
+> ```csharp
+> var search = new GoogleSearch(ht, apiKey);
+> JObject data = await search.GetJsonAsync(cancellationToken);
+> ```
+
 ```csharp
 using System;
 using SerpApi;
