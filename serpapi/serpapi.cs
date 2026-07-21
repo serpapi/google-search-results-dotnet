@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using Newtonsoft.Json.Linq;
 using System.Collections;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 
@@ -82,11 +83,27 @@ namespace SerpApi
     }
 
     /***
+     * Get Json result asynchronously
+     */
+    public Task<JObject> GetJsonAsync(CancellationToken cancellationToken = default)
+    {
+      return getJsonResultAsync("/search.json", GetParameter(true), cancellationToken);
+    }
+
+    /***
      * Get search archive for JSON results
      */
     public JObject GetSearchArchiveJson(string searchId)
     {
       return getJsonResult("/searches/" + searchId + ".json", GetParameter(true));
+    }
+
+    /***
+     * Get search archive for JSON results asynchronously
+     */
+    public Task<JObject> GetSearchArchiveJsonAsync(string searchId, CancellationToken cancellationToken = default)
+    {
+      return getJsonResultAsync("/searches/" + searchId + ".json", GetParameter(true), cancellationToken);
     }
 
     /***
@@ -98,27 +115,58 @@ namespace SerpApi
     }
 
     /***
-   * Get search archive for JSON results
-   */
+     * Get search HTML results asynchronously
+     */
+    public Task<string> GetHtmlAsync(CancellationToken cancellationToken = default)
+    {
+      return createQuery("/search", GetParameter(false), false, cancellationToken);
+    }
+
+    /***
+     * Get account information
+     */
     public JObject GetAccount()
     {
       return getJsonResult("/account", GetParameter(true));
     }
 
+    /***
+     * Get account information asynchronously
+     */
+    public Task<JObject> GetAccountAsync(CancellationToken cancellationToken = default)
+    {
+      return getJsonResultAsync("/account", GetParameter(true), cancellationToken);
+    }
+
     public string getRawResult(string uri, string parameter, bool jsonEnabled)
     {
-      // run asynchonous http query (.net framework implementation)
-      Task<string> queryTask = createQuery(uri, parameter, jsonEnabled);
-      // block until http query is completed
-      queryTask.ConfigureAwait(true);
-      // parse result into json
-      return queryTask.Result;
+      // run the asynchronous HTTP query and block until it completes.
+      // GetAwaiter().GetResult() (unlike Task.Result) rethrows the original
+      // exception instead of wrapping it in an AggregateException.
+      return createQuery(uri, parameter, jsonEnabled, CancellationToken.None).GetAwaiter().GetResult();
+    }
+
+    /***
+     * Get raw (non-JSON-parsed) result asynchronously. Used by subclasses.
+     */
+    protected Task<string> GetRawAsync(string uri, string parameter, CancellationToken cancellationToken = default)
+    {
+      return createQuery(uri, parameter, false, cancellationToken);
     }
 
     public JObject getJsonResult(string uri, string parameter)
     {
-      // get json result
-      string buffer = getRawResult(uri, parameter, true);
+      return parseJson(getRawResult(uri, parameter, true));
+    }
+
+    private async Task<JObject> getJsonResultAsync(string uri, string parameter, CancellationToken cancellationToken)
+    {
+      string buffer = await createQuery(uri, parameter, true, cancellationToken).ConfigureAwait(false);
+      return parseJson(buffer);
+    }
+
+    private JObject parseJson(string buffer)
+    {
       // parse json response (ignore http response status)
       JObject data = JObject.Parse(buffer);
       // report error if something went wrong
@@ -178,7 +226,7 @@ namespace SerpApi
       this.client.Dispose();
     }
 
-    private async Task<string> createQuery(string uri, string parameter, bool jsonEnabled)
+    private async Task<string> createQuery(string uri, string parameter, bool jsonEnabled, CancellationToken cancellationToken)
     {
       // build url
       String url = HOST + uri + "?" + parameter;
@@ -186,8 +234,8 @@ namespace SerpApi
       //Console.WriteLine("url: " + url);
       try
       {
-        HttpResponseMessage response = await this.client.GetAsync(url);
-        var content = await response.Content.ReadAsStringAsync();
+        HttpResponseMessage response = await this.client.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         // return raw JSON
         if (jsonEnabled)
         {
@@ -206,18 +254,27 @@ namespace SerpApi
           throw new SerpApiSearchException("Http request fail: " + content);
         }
       }
+      catch (SerpApiSearchException)
+      {
+        throw;
+      }
+      catch (OperationCanceledException)
+      {
+        // let cancellation flow to the caller untouched
+        throw;
+      }
       catch (Exception ex)
       {
-        // handle HTTP issues
-        throw new SerpApiSearchException(ex.ToString());
+        // wrap HTTP issues while preserving the original exception
+        throw new SerpApiSearchException("Http request failed: " + ex.Message, ex);
       }
-      throw new SerpApiSearchException("Oops something went very wrong");
     }
   }
 
   public class SerpApiSearchException : Exception
   {
     public SerpApiSearchException(string message) : base(message) { }
+    public SerpApiSearchException(string message, Exception innerException) : base(message, innerException) { }
   }
 
 }
