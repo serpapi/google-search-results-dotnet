@@ -1,5 +1,14 @@
 # Search Results in Dotnet / CSharp / .Net powered by SerpApi.com
 
+> [!WARNING]
+> This package is **deprecated** in favor of [serpapi-dotnet](https://github.com/serpapi/serpapi-dotnet) (NuGet package [`serpapi`](https://www.nuget.org/packages/serpapi)).
+> We recommend migrating to the newer implementation to ensure continued support and access to the latest features and improvements.
+> See the [migration guide](https://github.com/serpapi/serpapi-dotnet#migration-guide).
+>
+> ```bash
+> dotnet add package serpapi
+> ```
+
 [![test](https://github.com/serpapi/google-search-results-dotnet/workflows/test/badge.svg)](https://github.com/serpapi/google-search-results-dotnet/actions)
 [![NuGet version](https://badge.fury.io/nu/google-search-results-dotnet.svg)](https://badge.fury.io/nu/google-search-results-dotnet)
 
